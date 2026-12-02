@@ -48,7 +48,9 @@ export function AboutCompany({ language }: { language: Language }) {
             poster="/media/umbrella-sc-about-poster.avif"
             src={filmFile}
             onError={() => setFailed(true)}
-          />
+          >
+            <track kind="captions" src="/media/captions-en.a56c3f66cd.vtt" srcLang="en" label="English" default />
+          </video>
           {failed ? (
             <p className="app-film-message" role="status">
               {t.fallback} <a href={filmFile}>{t.openFilm}</a>
