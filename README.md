@@ -1,6 +1,6 @@
-# Umbrella Corporation Archive
+# Umbrella Corporation
 
-An unofficial React fan site imagining Umbrella Corporation as a present-day pharmaceutical company with an archive of Raccoon City in September 1998. The public portal and fictional personnel archive share an English and Simplified Chinese interface.
+An unofficial React fan site imagining Umbrella Corporation as a present-day pharmaceutical company. The bilingual public site, searchable disclosures, and staff workspace show the same company at three levels of access.
 
 ## Run locally
 
@@ -13,7 +13,9 @@ bun run build
 bun run preview
 ```
 
-Open **Staff Portal** or click the logo five times to access the demo. Enter `OSP-1968` or `BIRKIN-G`, or use the demo override. Clearance is a client-side story interaction. The mock application stays in the browser.
+Open **Staff Portal** to enter the browser-only workspace demo. The disclosures and product concerns are fictional. Demo actions stay in the browser.
+
+The homepage photograph was taken by Mike Walters at the Walter Reed Army Institute of Research Pilot Bioproduction Facility. The U.S. Army photo is catalogued by DVIDS as image 6643914.
 
 ## Deploy to Cloudflare Pages
 

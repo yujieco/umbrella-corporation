@@ -1,466 +1,226 @@
-import {
-  ArrowDown, ArrowDownRight, ArrowUpRight, ChevronRight,
-  Fingerprint, LockKeyhole, Menu, ShieldAlert, Volume2, VolumeX, X,
-} from 'lucide-react'
-import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'motion/react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { ArrowUpRight, LockKeyhole, Menu, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AboutCompany } from './AboutCompany'
-import { PublicSections } from './PublicSections'
+import { Disclosures, LatestDisclosures } from './Disclosures'
+import { carePath, localize, PublicPage } from './PublicPages'
+import type { Language, Translation } from './PublicPages'
 
-type Language = 'en' | 'zh'
+const StaffPortal = lazy(() => import('./StaffPortal').then(({ StaffPortal }) => ({ default: StaffPortal })))
 
-const loadClassified = () => import('./Classified')
-const Classified = lazy(() => loadClassified().then(({ Classified }) => ({ default: Classified })))
-
-const publicNav = [
-  ['about', 'About', '关于我们'],
-  ['pharmaceuticals', 'Pharmaceuticals', '制药产品'],
-  ['research', 'Global R&D', '全球研发'],
-  ['newsroom', 'Newsroom', '新闻中心'],
-  ['careers', 'Careers', '人才招聘'],
+const navigation = [
+  { href: '/business', label: ['Business', '业务'] },
+  { href: '/research', label: ['Research', '研发'] },
+  { href: '/quality', label: ['Quality & Safety', '质量与安全'] },
+  { href: '/disclosures', label: ['Disclosures', '公告与披露'] },
 ] as const
 
-const classifiedNav = [
-  ['strains', 'Viral Strains', '病毒档案'],
-  ['dossiers', 'B.O.W. Catalog', 'B.O.W. 档案'],
-  ['sites', 'Black Sites', '机密设施'],
-  ['security', 'U.S.S. / U.B.C.S.', 'U.S.S. / U.B.C.S.'],
-] as const
-
-const copy = {
-  en: {
-    skip: 'Skip to content',
-    masthead: 'Global Pharmaceuticals',
-    navigation: 'Main navigation',
-    menu: 'Menu',
-    language: 'Language',
-    staff: 'Staff Portal',
-    disconnect: 'Disconnect',
-    mute: 'Mute interface sounds',
-    unmute: 'Enable interface sounds',
-    terminal: 'U.M.F.-013 Terminal',
-    entering: 'Opening U.M.F.-013 archive…',
-    heading: ['Our business', 'is life itself.'],
-    introduction: 'Since 1968, we’ve developed medicines and worked with clinicians and health systems to make them available to the people who need them.',
-    discover: 'About Umbrella',
-    archive: 'Explore the archive',
-    imageLabel: 'Raccoon City · Research Lab 04',
-    imageAlt: 'A researcher in a protective suit working at a sealed laboratory glovebox.',
-    photoRecord: 'Facilities archive',
-    date: 'SEP 24, 1998',
-    footerLine: 'Preserving the health of the people.',
-    rights: (year: number) => `© ${year} Umbrella Corporation. All rights reserved.`,
-    notice: 'An unofficial, fictional Resident Evil fan project. All products, statements, and forms are part of the story.',
-    top: 'Back to top',
-    modalLabel: 'Personnel access',
-    clearance: 'Staff clearance',
-    modalCopy: 'Authenticate to open the Level 4 personnel archive.',
-    passcode: 'Keycard passcode',
-    placeholder: 'Enter access code',
-    hint: 'Archive demo codes',
-    authenticate: 'Authenticate',
-    override: '[DEMO: OVERRIDE CLEARANCE LEVEL 4]',
-    invalid: 'Access denied. Check the keycard passcode and try again.',
-    close: 'Close staff clearance',
-    breach: 'Containment lockdown',
-  },
-  zh: {
-    skip: '跳至主要内容',
-    masthead: '全球制药',
-    navigation: '主导航',
-    menu: '菜单',
-    language: '语言',
-    staff: '员工门户',
-    disconnect: '断开连接',
-    mute: '关闭界面音效',
-    unmute: '开启界面音效',
-    terminal: 'U.M.F.-013 终端',
-    entering: '正在打开 U.M.F.-013 档案…',
-    heading: ['生命所系，', '使命所在。'],
-    introduction: '自 1968 年以来，我们持续研发药物，并与临床团队和医疗机构合作，让有需要的人能够获得治疗。',
-    discover: '了解保护伞公司',
-    archive: '查看历史档案',
-    imageLabel: '浣熊市 · 04 号研发实验室',
-    imageAlt: '一名身穿防护服的研究人员在密闭手套箱前工作。',
-    photoRecord: '设施档案',
-    date: '1998 年 9 月 24 日',
-    footerLine: '守护公众健康。',
-    rights: (year: number) => `© ${year} 保护伞公司。保留所有权利。`,
-    notice: '《生化危机》非官方虚构同人项目。所有产品、声明和表单均为故事的一部分。',
-    top: '返回顶部',
-    modalLabel: '人员访问',
-    clearance: '员工权限验证',
-    modalCopy: '验证门禁凭证后即可进入第四级人员档案。',
-    passcode: '门禁卡通行码',
-    placeholder: '输入通行码',
-    hint: '档案演示通行码',
-    authenticate: '验证权限',
-    override: '[演示：覆盖至第四级权限]',
-    invalid: '访问被拒绝。请检查通行码后重试。',
-    close: '关闭员工权限验证',
-    breach: '收容封锁',
-  },
+const routeTitles: Record<string, Translation> = {
+  '/': ['Critical medicines. Continuous supply.', '关键药品，持续供应。'],
+  '/business': ['Business', '业务'],
+  '/research': ['Research', '研发'],
+  '/quality': ['Quality & Safety', '质量与安全'],
+  '/quality/report': ['Report a product concern', '报告产品问题'],
+  '/quality/contact': ['Healthcare institution enquiries', '医疗机构联系'],
+  '/disclosures': ['Disclosures', '公告与披露'],
+  '/staff': ['Staff Portal', '员工入口'],
+  '/about': ['About Umbrella', '关于保护伞公司'],
 }
 
-const accessCodes = ['OSP-1968', 'BIRKIN-G']
-
-function getStoredPreference(key: string) {
+function storedLanguage(): Language {
   try {
-    return localStorage.getItem(key)
+    return localStorage.getItem('umbrella-language') === 'zh' ? 'zh' : 'en'
   } catch {
-    return null
+    return 'en'
   }
 }
 
-function storePreference(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // The controls also work for the current session when storage is unavailable.
-  }
-}
-
-function Brand({ language, onClick }: { language: Language; onClick: () => void }) {
+function Brand({ language }: { language: Language }) {
   return (
-    <button className="app-brand" type="button" onClick={onClick} aria-label={copy[language].top}>
-      <span className="app-brand-mark"><img src="/umbrella.svg" width="39" height="39" alt="" /></span>
-      <span className="app-brand-wordmark">
-        <strong>UMBRELLA</strong>
-        <span>CORPORATION</span>
-      </span>
-    </button>
+    <a className="site-brand" href="/" aria-label={localize(['Umbrella Corporation home', '保护伞公司首页'], language)}>
+      <img src="/umbrella.svg" alt="" width="40" height="40" />
+      <span><strong>UMBRELLA</strong><small>CORPORATION</small></span>
+    </a>
   )
 }
 
-function PublicHero({ language }: { language: Language }) {
-  const t = copy[language]
-
-  return (
-    <section className="app-hero shell" aria-labelledby="public-heading">
-      <div className="app-hero-grid">
-        <div className="app-hero-copy">
-          <h1 id="public-heading">
-            {t.heading[0]}<br /><span>{t.heading[1]}</span>
-          </h1>
-          <p>{t.introduction}</p>
-          <div className="app-hero-actions">
-            <a className="app-button app-button-solid" href="#about">
-              {t.discover}<ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-            <a className="app-text-link" href="#heritage">
-              {t.archive}<ArrowDownRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <figure className="app-campus">
-          <div className="app-campus-art">
-            <img src="/media/research-lab.avif" alt={t.imageAlt} width={1024} height={1024} fetchPriority="high" />
-            <span className="app-campus-corner first" aria-hidden="true" />
-            <span className="app-campus-corner last" aria-hidden="true" />
-          </div>
-          <figcaption className="app-campus-caption">
-            <span><span className="app-campus-dot" aria-hidden="true" />{t.imageLabel}</span>
-            <span>{t.photoRecord}<time dateTime="1998-09-24">{t.date}</time></span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-  )
-}
-
-function AccessDialog({ language, onClose, onAuthorize }: {
+function SiteHeader({ language, onLanguage, pathname }: {
   language: Language
-  onClose: () => void
-  onAuthorize: () => void
+  onLanguage: (language: Language) => void
+  pathname: string
 }) {
-  const t = copy[language]
-  const dialog = useRef<HTMLDialogElement>(null)
-  const input = useRef<HTMLInputElement>(null)
-  const [invalid, setInvalid] = useState(false)
-
-  useEffect(() => {
-    const element = dialog.current
-    const trigger = document.activeElement
-    element?.showModal()
-    input.current?.focus()
-
-    return () => {
-      element?.close()
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
-    }
-  }, [])
-
-  function authenticate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const value = new FormData(event.currentTarget).get('passcode')
-    if (typeof value === 'string' && accessCodes.includes(value.trim().toUpperCase())) {
-      onAuthorize()
-      return
-    }
-    setInvalid(true)
-    input.current?.focus()
-  }
+  const [menuOpen, setMenuOpen] = useState(false)
+  const t = (value: Translation) => localize(value, language)
 
   return (
-    <dialog
-      ref={dialog}
-      className="app-dialog"
-      aria-labelledby="clearance-title"
-      aria-describedby="clearance-description"
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose()
-      }}
-      onClick={(event) => {
-        if (event.currentTarget === event.target) onClose()
-      }}
-    >
-      <div className="app-dialog-panel">
-        <div className="app-dialog-chrome">
-          <span><span className="app-live-dot" />U.M.F.-013 / {t.modalLabel}</span>
-          <button className="app-icon-button" type="button" onClick={onClose} aria-label={t.close}>
-            <X size={19} aria-hidden="true" />
+    <header className="site-header">
+      <div className="shell site-header-inner">
+        <Brand language={language} />
+        <nav className="site-navigation" id="site-navigation" aria-label={t(['Main navigation', '主导航'])} data-open={menuOpen}>
+          {navigation.map(({ href, label }) => (
+            <a key={href} href={href} aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}>{t(label)}</a>
+          ))}
+        </nav>
+        <div className="site-header-tools">
+          <div className="site-languages" role="group" aria-label={t(['Language', '语言'])}>
+            <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => onLanguage('en')}>EN</button>
+            <span aria-hidden="true">/</span>
+            <button type="button" lang="zh-CN" aria-label="简体中文" aria-pressed={language === 'zh'} onClick={() => onLanguage('zh')}>中文</button>
+          </div>
+          <a className="site-staff-link" href="/staff" aria-current={pathname === '/staff' ? 'page' : undefined}>
+            <LockKeyhole size={14} aria-hidden="true" />{t(['Staff Portal', '员工入口'])}
+          </a>
+          <button type="button" className="site-menu-button" aria-controls="site-navigation" aria-expanded={menuOpen} aria-label={t(['Menu', '菜单'])} onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
           </button>
         </div>
-        <div className="app-dialog-content">
-          <Fingerprint size={34} strokeWidth={1.35} aria-hidden="true" />
-          <h2 id="clearance-title">{t.clearance}</h2>
-          <p id="clearance-description">{t.modalCopy}</p>
-          <form onSubmit={authenticate}>
-            <label htmlFor="keycard">{t.passcode}</label>
-            <input
-              id="keycard"
-              ref={input}
-              name="passcode"
-              type="password"
-              placeholder={t.placeholder}
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={invalid}
-              aria-describedby={invalid ? 'keycard-hint keycard-error' : 'keycard-hint'}
-              onChange={() => setInvalid(false)}
-            />
-            <span className="app-dialog-hint" id="keycard-hint">{t.hint} <code>OSP-1968</code> / <code>BIRKIN-G</code></span>
-            {invalid ? <p className="app-dialog-error" id="keycard-error" role="alert">{t.invalid}</p> : null}
-            <button className="app-button app-button-solid" type="submit">
-              {t.authenticate}<ChevronRight size={17} aria-hidden="true" />
-            </button>
-          </form>
-          <button className="app-override" type="button" onClick={onAuthorize}>{t.override}</button>
-        </div>
       </div>
-    </dialog>
+    </header>
   )
+}
+
+function SiteFooter({ language, showPhotoCredit }: { language: Language; showPhotoCredit: boolean }) {
+  const t = (value: Translation) => localize(value, language)
+
+  return (
+    <footer className="site-footer">
+      <div className="shell">
+        <div className="site-footer-top">
+          <Brand language={language} />
+          <nav aria-label={t(['Footer navigation', '页脚导航'])}>
+            <a href="/about">{t(['About Umbrella', '关于保护伞公司'])}</a>
+            <a href="/disclosures">{t(['Disclosures', '公告与披露'])}</a>
+            <a href="/staff">{t(['Staff Portal', '员工入口'])}</a>
+          </nav>
+        </div>
+        <p>{t([
+          'Unofficial Resident Evil fan project. Company information and documents are fictional.',
+          '《生化危机》非官方同人项目。公司信息和文件均为虚构。',
+        ])}</p>
+        {showPhotoCredit ? <p>{t([
+          'U.S. Army photo by Mike Walters. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.',
+          '照片由美国陆军摄影师 Mike Walters 拍摄。使用美国战争部（DoW）的影像资料不代表该部门的背书或认可。',
+        ])}</p> : null}
+      </div>
+    </footer>
+  )
+}
+
+function Home({ language }: { language: Language }) {
+  const t = (value: Translation) => localize(value, language)
+
+  return (
+    <>
+      <section className="shell home-hero" aria-labelledby="home-title">
+        <div className="home-hero-lead">
+          <h1 id="home-title">
+            <span>{t(['Critical medicines.', '关键药品，'])}</span>
+            <span>{t(['Continuous supply.', '持续供应。'])}</span>
+          </h1>
+          <div className="home-hero-copy">
+            <p>{t([
+              'We develop, manufacture and supply critical medicines for health systems. Our responsibility runs from clinical development through quality release and delivery.',
+              '保护伞公司为医疗机构研发、生产和供应关键药品。从临床开发到批次放行和交付，我们对每一个环节负责。',
+            ])}</p>
+            <div className="hero-actions">
+              <a className="site-button" href="/business">{t(['Explore our business', '了解业务'])}<ArrowUpRight size={17} aria-hidden="true" /></a>
+              <a className="site-text-link" href="/disclosures">{t(['View disclosures', '查看公告与披露'])}<ArrowUpRight size={15} aria-hidden="true" /></a>
+            </div>
+          </div>
+        </div>
+        <figure className="home-photo">
+          <div>
+            <img
+              src="/media/pharmaceutical-production.webp"
+              alt={t(['Two technicians in protective clothing work at an enclosed station in a biopharmaceutical facility.', '两名身穿防护服的技术人员在生物制药设施的封闭工作台前作业。'])}
+              width="1920" height="1082" fetchPriority="high"
+            />
+          </div>
+          <figcaption>{t(['Biopharmaceutical production · Controlled workspace', '生物制药 · 受控作业区'])}</figcaption>
+        </figure>
+      </section>
+
+      <section className="home-section shell" aria-labelledby="care-path-title">
+        <div className="home-section-head">
+          <h2 id="care-path-title">{t(['How a medicine reaches the hospital.', '一剂药如何抵达医院。'])}</h2>
+          <p>{t(['One chain of responsibility, from clinical evidence to the hospital pharmacy.', '从临床证据到医院药房，每一步都有明确的责任。'])}</p>
+        </div>
+        <ol className="care-path">
+          {carePath.map((step, index) => (
+            <li key={step.href}>
+              <a href={step.href}>
+                <div className="care-path-step"><span>{String(index + 1).padStart(2, '0')}</span><ArrowUpRight size={19} aria-hidden="true" /></div>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.description)}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="home-quality" aria-labelledby="home-quality-title">
+        <div className="shell home-quality-inner">
+          <div>
+            <h2 id="home-quality-title">{t(['Quality & safety.', '质量与安全。'])}</h2>
+            <p>{t(['Find safety information and raise a product concern for quality review.', '查询产品安全信息，或提交产品问题供质量团队审查。'])}</p>
+          </div>
+          <div className="home-quality-links">
+            <a href="/disclosures?type=safety">{t(['View product safety information', '查看产品安全信息'])}<ArrowUpRight size={19} aria-hidden="true" /></a>
+            <a href="/quality/report">{t(['Report a product concern', '报告产品问题'])}<ArrowUpRight size={19} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </section>
+
+      <LatestDisclosures language={language} />
+    </>
+  )
+}
+
+function RouteContent({ pathname, language }: { pathname: string; language: Language }) {
+  switch (pathname) {
+    case '/': return <Home language={language} />
+    case '/about': return <AboutCompany language={language} />
+    case '/disclosures': return <Disclosures language={language} />
+    case '/staff':
+      return <Suspense fallback={<p className="shell site-loading" role="status">{localize(['Opening Staff Portal…', '正在打开员工入口…'], language)}</p>}><StaffPortal language={language} /></Suspense>
+    case '/business':
+    case '/research':
+    case '/quality':
+    case '/quality/report':
+    case '/quality/contact':
+      return <PublicPage pathname={pathname} language={language} />
+    default:
+      return <section className="shell inner-page-head"><h1>{localize(['Page not found.', '页面未找到。'], language)}</h1><a className="site-text-link" href="/">{localize(['Return home', '返回首页'], language)}<ArrowUpRight size={16} aria-hidden="true" /></a></section>
+  }
 }
 
 export function App() {
-  const [language, setLanguage] = useState<Language>(() => getStoredPreference('umbrella-language') === 'zh' ? 'zh' : 'en')
-  const [audioEnabled, setAudioEnabled] = useState(() => getStoredPreference('umbrella-audio') === 'on')
-  const [classified, setClassified] = useState(false)
-  const [portalOpen, setPortalOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [transition, setTransition] = useState(false)
-  const logoClicks = useRef({ count: 0, time: 0 })
-  const sound = useRef<AudioContext | null>(null)
-  const main = useRef<HTMLElement>(null)
-  const focusMainOnSwitch = useRef(false)
-  const reduceMotion = useReducedMotion()
-  const t = copy[language]
-  const navigation = classified ? classifiedNav : publicNav
-  const audioLabel = audioEnabled ? t.mute : t.unmute
-  const audioIcon = audioEnabled ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />
+  const [language, setLanguage] = useState(storedLanguage)
+  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+  const pathname = currentPath === '/' && window.location.hash === '#about' ? '/about' : currentPath
 
   useEffect(() => {
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en'
-    document.title = classified
-      ? `U.M.F.-013 — ${t.terminal.replace('U.M.F.-013 ', '')}`
-      : `Umbrella Corporation — ${t.masthead}`
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', classified ? '#07090c' : '#ffffff')
-  }, [classified, language, t.masthead, t.terminal])
+    document.title = localize(routeTitles[pathname] ?? ['Page not found', '页面未找到'], language) + ' | Umbrella Corporation'
+    if (currentPath !== pathname) window.history.replaceState(window.history.state, '', pathname)
+  }, [currentPath, language, pathname])
 
-  useEffect(() => {
-    if (!focusMainOnSwitch.current) return
-    focusMainOnSwitch.current = false
-    window.scrollTo({ top: 0, behavior: 'instant' })
-    main.current?.focus({ preventScroll: true })
-  }, [classified])
-
-  useEffect(() => {
-    if (!transition) return
-    const handle = window.setTimeout(() => setTransition(false), 330)
-    return () => window.clearTimeout(handle)
-  }, [transition])
-
-  function playSound(kind: 'click' | 'alert', enabled = audioEnabled) {
-    if (!enabled || typeof AudioContext === 'undefined') return
-
+  function changeLanguage(next: Language) {
+    setLanguage(next)
     try {
-      const context = sound.current ?? new AudioContext()
-      sound.current = context
-      if (context.state === 'suspended') void context.resume().catch(() => {})
-      const now = context.currentTime
-      const tones = kind === 'alert' ? [155, 118] : [600]
-
-      tones.forEach((frequency, index) => {
-        const start = now + index * 0.135
-        const end = start + (kind === 'alert' ? 0.25 : 0.065)
-        const oscillator = context.createOscillator()
-        const volume = context.createGain()
-        oscillator.type = kind === 'alert' ? 'triangle' : 'sine'
-        oscillator.frequency.value = frequency
-        volume.gain.setValueAtTime(0.0001, start)
-        volume.gain.exponentialRampToValueAtTime(kind === 'alert' ? 0.045 : 0.024, start + 0.012)
-        volume.gain.exponentialRampToValueAtTime(0.0001, end)
-        oscillator.connect(volume).connect(context.destination)
-        oscillator.start(start)
-        oscillator.stop(end + 0.02)
-      })
+      localStorage.setItem('umbrella-language', next)
     } catch {
-      // The interface remains usable when Web Audio is blocked.
-    }
-  }
-
-  function chooseLanguage(value: Language) {
-    playSound('click')
-    setLanguage(value)
-    storePreference('umbrella-language', value)
-  }
-
-  function toggleAudio() {
-    const enabled = !audioEnabled
-    setAudioEnabled(enabled)
-    storePreference('umbrella-audio', enabled ? 'on' : 'off')
-    if (enabled) {
-      playSound('click', true)
-    } else if (sound.current) {
-      void sound.current.suspend().catch(() => {})
-    }
-  }
-
-  function openPortal() {
-    void loadClassified().catch(() => {})
-    playSound('click')
-    setMenuOpen(false)
-    setPortalOpen(true)
-  }
-
-  function switchMode(next: boolean) {
-    playSound(next ? 'alert' : 'click')
-    setPortalOpen(false)
-    setMenuOpen(false)
-    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
-    focusMainOnSwitch.current = true
-    setClassified(next)
-    setTransition(next && !reduceMotion)
-  }
-
-  function activateBrand() {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' })
-    setMenuOpen(false)
-    if (classified) return
-
-    const now = performance.now()
-    const count = now - logoClicks.current.time > 1900 ? 1 : logoClicks.current.count + 1
-    logoClicks.current = { count, time: now }
-    if (count === 5) {
-      logoClicks.current.count = 0
-      openPortal()
+      // The selection still applies to this page.
     }
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      <LazyMotion features={domAnimation}>
-        <div className="app min-h-dvh" data-mode={classified ? 'classified' : 'public'} lang={language === 'zh' ? 'zh-CN' : 'en'}>
-          <a className="app-skip-link" href="#main-content">{t.skip}</a>
-          {classified ? (
-            <div className="app-network">
-              <div className="shell app-network-inner">
-                <span><span className="app-live-dot" />{t.terminal}</span>
-                <span>{t.breach}<span className="app-network-divider" />{t.date}</span>
-              </div>
-            </div>
-          ) : null}
-          <header className="app-header">
-            <div className="shell app-header-row">
-              <Brand language={language} onClick={activateBrand} />
-              <nav id="primary-navigation" className="app-nav" data-open={menuOpen} aria-label={t.navigation}>
-                {navigation.map(([id, en, zh]) => (
-                  <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{language === 'zh' ? zh : en}</a>
-                ))}
-                <button className="app-nav-audio" type="button" onClick={toggleAudio}>{audioIcon}{audioLabel}</button>
-              </nav>
-              <div className="app-header-actions">
-                <div className="app-language" role="group" aria-label={t.language}>
-                  <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => chooseLanguage('en')}>EN</button>
-                  <span aria-hidden="true">/</span>
-                  <button type="button" lang="zh-CN" aria-label="简体中文" aria-pressed={language === 'zh'} onClick={() => chooseLanguage('zh')}>中文</button>
-                </div>
-                <button
-                  className="app-icon-button app-audio"
-                  type="button"
-                  aria-label={audioLabel}
-                  title={audioLabel}
-                  onClick={toggleAudio}
-                >
-                  {audioIcon}
-                </button>
-                <button type="button" className="app-staff" onClick={classified ? () => switchMode(false) : openPortal} aria-haspopup={classified ? undefined : 'dialog'}>
-                  {classified ? <ShieldAlert size={16} aria-hidden="true" /> : <LockKeyhole size={15} aria-hidden="true" />}
-                  {classified ? t.disconnect : t.staff}
-                </button>
-                <button type="button" className="app-icon-button app-menu" aria-label={t.menu} aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-                  {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-                  <span>{t.menu}</span>
-                </button>
-              </div>
-            </div>
-          </header>
-
-          <main id="main-content" ref={main} tabIndex={-1}>
-            <m.div
-              key={String(classified)}
-              initial={reduceMotion ? false : { opacity: 0.5, y: 7 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.26, ease: 'easeOut' }}
-            >
-              {classified ? (
-                <Suspense fallback={<div className="shell app-loading" role="status">{t.entering}</div>}>
-                  <Classified language={language} onExit={() => switchMode(false)} />
-                </Suspense>
-              ) : (
-                <>
-                  <PublicHero language={language} />
-                  <AboutCompany language={language} />
-                  <PublicSections language={language} />
-                </>
-              )}
-            </m.div>
-          </main>
-
-          <footer className="app-footer">
-            <div className="shell">
-              <div className="app-footer-main">
-                <div>
-                  <Brand language={language} onClick={activateBrand} />
-                  <p>{t.footerLine}</p>
-                </div>
-                <button className="app-icon-button app-footer-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' })} aria-label={t.top}>
-                  <ArrowDown size={19} aria-hidden="true" />
-                </button>
-              </div>
-              <div className="app-footer-bottom">
-                <div><p>{t.rights(classified ? 1998 : new Date().getFullYear())}</p><p>{t.notice}</p></div>
-                {classified ? <code>SYS-ID: UMF-013 // RED QUEEN KERNEL</code> : null}
-              </div>
-            </div>
-          </footer>
-
-          {portalOpen ? <AccessDialog language={language} onClose={() => setPortalOpen(false)} onAuthorize={() => switchMode(true)} /> : null}
-          {transition ? <div className="app-lockdown" aria-hidden="true"><span /></div> : null}
-        </div>
-      </LazyMotion>
-    </MotionConfig>
+    <div className="site">
+      <a href="#main-content" className="site-skip">{localize(['Skip to content', '跳至主要内容'], language)}</a>
+      <SiteHeader language={language} onLanguage={changeLanguage} pathname={pathname} />
+      <main id="main-content" tabIndex={-1}>
+        <RouteContent pathname={pathname} language={language} />
+      </main>
+      <SiteFooter language={language} showPhotoCredit={pathname === '/'} />
+    </div>
   )
 }

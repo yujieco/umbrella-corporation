@@ -9,8 +9,8 @@ const copy = {
   en: {
     title: 'About Umbrella',
     introduction: 'Umbrella began as a pharmaceutical research company in 1968. Today our teams develop medicines, run clinical research programs, and work with regional partners to keep treatments available.',
-    history: 'The Raccoon City facility records belong to an earlier chapter. They are part of the public archive of our first three decades.',
-    archive: 'Read our history',
+    history: 'Read how our business connects clinical development, manufacturing and hospital delivery.',
+    archive: 'Explore our business',
     film: 'Company introduction',
     fallback: 'The film could not play here.',
     openFilm: 'Open the company film',
@@ -18,8 +18,8 @@ const copy = {
   zh: {
     title: '关于保护伞公司',
     introduction: '保护伞公司于 1968 年以制药研发起家。今天，我们持续研发药物、开展临床研究，并与各地区的合作伙伴一起保障药品供应。',
-    history: '浣熊市的设施记录属于公司较早的一段历史，现已收录在成立最初三十年的公开档案中。',
-    archive: '回顾公司沿革',
+    history: '了解公司的临床开发、生产和医疗机构交付如何衔接。',
+    archive: '了解业务',
     film: '企业介绍短片',
     fallback: '当前播放器无法播放短片。',
     openFilm: '打开企业短片',
@@ -31,13 +31,13 @@ export function AboutCompany({ language }: { language: Language }) {
   const [failed, setFailed] = useState(false)
 
   return (
-    <section className="public-section app-about" id="about" aria-labelledby="company-heading">
+    <section className="app-about" id="about" aria-labelledby="company-heading">
       <div className="shell app-about-grid">
         <div className="app-about-copy">
-          <h2 id="company-heading">{t.title}</h2>
+          <h1 id="company-heading">{t.title}</h1>
           <p>{t.introduction}</p>
           <p>{t.history}</p>
-          <a className="app-text-link" href="#heritage">{t.archive}<ArrowDownRight size={16} aria-hidden="true" /></a>
+          <a className="app-text-link" href="/business">{t.archive}<ArrowDownRight size={16} aria-hidden="true" /></a>
         </div>
         <figure className="app-about-film">
           <video
