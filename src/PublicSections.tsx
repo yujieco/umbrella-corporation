@@ -25,7 +25,7 @@ const products = [
 type Product = (typeof products)[number]
 
 const locations = [
-  { city: ['Raccoon City', '浣熊市'], country: ['UNITED STATES', '美国'], type: ['Corporate headquarters', '企业总部'], description: ['The center of corporate operations and public health partnerships across North America.', '负责北美地区的企业运营和公共卫生合作。'], code: 'US / RC–01', x: 220, y: 141 },
+  { city: ['Raccoon City', '浣熊市'], country: ['UNITED STATES', '美国'], type: ['Historic research campus', '历史研发园区'], description: ['The former North American headquarters. Its September 1998 facility records are held in the public archive.', '保护伞公司原北美总部。1998 年 9 月的设施记录现存于公开档案。'], code: 'US / RC–01', x: 220, y: 141 },
   { city: ['Paris', '巴黎'], country: ['FRANCE', '法国'], type: ['European branch', '欧洲分部'], description: ['The regional office coordinating clinical partnerships and distribution across Europe.', '负责协调欧洲各地临床合作与产品分销的区域办公室。'], code: 'FR / PA–02', x: 459, y: 115 },
   { city: ['Tokyo', '东京'], country: ['JAPAN', '日本'], type: ['Asia-Pacific office', '亚太办公室'], description: ['Home to our Japan office and a key point of contact for Asia-Pacific research partnerships.', '日本办公室所在地，也是亚太研究合作的重要联络点。'], code: 'JP / TK–03', x: 758, y: 147 },
 ] as const
@@ -55,7 +55,7 @@ function Heritage({ language }: { language: Language }) {
   return (
     <section className="public-section" id="heritage">
       <div className="shell">
-        <PublicHeading label={t(['About & heritage', '关于公司与历史'])} title={t(['Thirty years of discovery.', '三十年，不断探索。'])} description={t(['From three founders in 1968 to a research organization with a global reach. Explore the milestones that shaped Umbrella.', '从 1968 年的三位创始人，到遍布全球的研发网络。回顾塑造保护伞公司的重要时刻。'])} />
+        <PublicHeading label={t(['1968–1998 archive', '1968–1998 年档案'])} title={t(['The first thirty years.', '最初的三十年。'])} description={t(['From our founding in 1968 to the Raccoon City records of 1998, revisit the milestones that shaped Umbrella.', '从 1968 年创立到 1998 年浣熊市档案，回顾保护伞公司早期的重要里程碑。'])} />
         <div className="public-timeline" role="group" aria-label={t(['Explore by year', '按年份探索'])}>
           {milestones.map((entry, index) => (
             <button key={entry.year} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>
@@ -202,7 +202,7 @@ function Newsroom({ language }: { language: Language }) {
   return (
     <section className="public-section public-section-wash" id="newsroom">
       <div className="shell">
-        <PublicHeading label={t(['Newsroom', '新闻中心'])} title={t(['Statements & releases.', '声明与新闻稿。'])} description={t(['The latest corporate announcements and community notices from September 1998.', '浏览保护伞公司 1998 年 9 月发布的企业新闻和社区公告。'])} />
+        <PublicHeading label={t(['Newsroom', '新闻中心'])} title={t(['From the press archive.', '新闻档案。'])} description={t(['Corporate announcements and community notices published in September 1998.', '浏览保护伞公司 1998 年 9 月发布的企业新闻和社区公告。'])} />
         <div className="public-releases">
           {releases.map((release) => (
             <details key={release.iso} name="public-releases">
@@ -246,7 +246,7 @@ function Careers({ language }: { language: Language }) {
   return (
     <section className="public-section" id="careers">
       <div className="shell">
-        <PublicHeading label={t(['Careers', '招聘信息'])} title={t(['Find your place at Umbrella.', '在保护伞公司找到你的岗位。'])} description={t(['Choose a role and an experience level to see where a 1998 applicant might have been assigned.', '选择岗位和经验级别，体验 1998 年的应聘者可能被分配到哪里。'])} />
+        <PublicHeading label={t(['Recruitment archive', '招聘档案'])} title={t(['A look at hiring in 1998.', '回顾 1998 年的招聘。'])} description={t(['Choose a role and an experience level to see where a 1998 applicant might have been assigned.', '选择岗位和经验级别，体验 1998 年的应聘者可能被分配到哪里。'])} />
         <div className="public-careers">
           <div className="public-careers-intro">
             <BriefcaseBusiness size={24} strokeWidth={1.5} aria-hidden="true" />

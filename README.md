@@ -1,6 +1,6 @@
 # Umbrella Corporation Archive
 
-An unofficial React fan site set in Raccoon City on September 24, 1998. The public portal and fictional personnel archive share an English and Simplified Chinese interface. Visuals are rendered locally with SVG, CSS, and Canvas.
+An unofficial React fan site imagining Umbrella Corporation as a present-day pharmaceutical company with an archive of Raccoon City in September 1998. The public portal and fictional personnel archive share an English and Simplified Chinese interface. The lab illustration and About film are original project media.
 
 ## Run locally
 

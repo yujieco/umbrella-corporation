@@ -1,11 +1,12 @@
 import {
-  ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, ChevronRight, Clock3,
+  ArrowDown, ArrowDownRight, ArrowUpRight, ChevronRight,
   Fingerprint, LockKeyhole, Menu, ShieldAlert, Volume2, VolumeX, X,
 } from 'lucide-react'
 import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { HeroGraphic } from './HeroGraphic'
+import { AboutCompany } from './AboutCompany'
 import { PublicSections } from './PublicSections'
 
 type Language = 'en' | 'zh'
@@ -14,7 +15,7 @@ const loadClassified = () => import('./Classified')
 const Classified = lazy(() => loadClassified().then(({ Classified }) => ({ default: Classified })))
 
 const publicNav = [
-  ['heritage', 'About & Heritage', '关于与沿革'],
+  ['about', 'About', '关于我们'],
   ['pharmaceuticals', 'Pharmaceuticals', '制药产品'],
   ['research', 'Global R&D', '全球研发'],
   ['newsroom', 'Newsroom', '新闻中心'],
@@ -31,9 +32,7 @@ const classifiedNav = [
 const copy = {
   en: {
     skip: 'Skip to content',
-    network: 'Corporate information network',
-    masthead: 'Corporate archive',
-    region: 'Raccoon City, USA',
+    masthead: 'Global Pharmaceuticals',
     navigation: 'Main navigation',
     menu: 'Menu',
     language: 'Language',
@@ -44,17 +43,14 @@ const copy = {
     terminal: 'U.M.F.-013 Terminal',
     entering: 'Opening U.M.F.-013 archive…',
     heading: ['Our business', 'is life itself.'],
-    introduction: 'For thirty years, Umbrella has brought advances in medical research into the daily lives of people around the world.',
-    discover: 'Explore our company',
-    releases: 'Latest news',
-    imageLabel: 'Raccoon City Research Campus',
-    photoRecord: 'Facilities Archive / 1998',
-    market: 'NYSE • market bulletin',
-    clock: 'Raccoon City • HQ clock',
+    introduction: 'Since 1968, we’ve developed medicines and worked with clinicians and health systems to make them available to the people who need them.',
+    discover: 'About Umbrella',
+    archive: 'Explore the archive',
+    imageLabel: 'Raccoon City · Research Lab 04',
+    photoRecord: 'Facilities archive',
     date: 'SEP 24, 1998',
-    published: 'Corporate bulletin',
     footerLine: 'Preserving the health of the people.',
-    rights: '© 1968–1998 Umbrella Corporation. All Rights Reserved.',
+    rights: (year: number) => `© ${year} Umbrella Corporation. All rights reserved.`,
     notice: 'An unofficial, fictional Resident Evil fan project. All products, statements, and forms are part of the story.',
     top: 'Back to top',
     modalLabel: 'Personnel access',
@@ -71,9 +67,7 @@ const copy = {
   },
   zh: {
     skip: '跳至主要内容',
-    network: '企业信息网',
-    masthead: '企业档案',
-    region: '美国 · 浣熊市',
+    masthead: '全球制药',
     navigation: '主导航',
     menu: '菜单',
     language: '语言',
@@ -84,17 +78,14 @@ const copy = {
     terminal: 'U.M.F.-013 终端',
     entering: '正在打开 U.M.F.-013 档案…',
     heading: ['生命所系，', '使命所在。'],
-    introduction: '三十年来，保护伞公司始终致力于将医学研究成果带入世界各地人们的日常生活。',
+    introduction: '自 1968 年以来，我们持续研发药物，并与临床团队和医疗机构合作，让有需要的人能够获得治疗。',
     discover: '了解保护伞公司',
-    releases: '最新消息',
-    imageLabel: '浣熊市研发园区',
-    photoRecord: '设施档案 / 1998',
-    market: '纽约证交所 · 行情简报',
-    clock: '浣熊市 · 总部当地时间',
+    archive: '查看历史档案',
+    imageLabel: '浣熊市 · 04 号研发实验室',
+    photoRecord: '设施档案',
     date: '1998 年 9 月 24 日',
-    published: '企业快讯',
     footerLine: '守护公众健康。',
-    rights: '© 1968–1998 保护伞公司。保留所有权利。',
+    rights: (year: number) => `© ${year} 保护伞公司。保留所有权利。`,
     notice: '《生化危机》非官方虚构同人项目。所有产品、声明和表单均为故事的一部分。',
     top: '返回顶部',
     modalLabel: '人员访问',
@@ -112,14 +103,6 @@ const copy = {
 }
 
 const accessCodes = ['OSP-1968', 'BIRKIN-G']
-const clockStart = Date.UTC(1998, 8, 24, 14, 42)
-const hqFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'America/Chicago',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-})
 
 function getStoredPreference(key: string) {
   try {
@@ -135,21 +118,6 @@ function storePreference(key: string, value: string) {
   } catch {
     // The controls also work for the current session when storage is unavailable.
   }
-}
-
-function HeadquartersClock() {
-  const [time, setTime] = useState(clockStart)
-
-  useEffect(() => {
-    const startedAt = performance.now()
-    const tick = window.setInterval(() => {
-      setTime(clockStart + performance.now() - startedAt)
-    }, 1000)
-
-    return () => window.clearInterval(tick)
-  }, [])
-
-  return <time dateTime={new Date(time).toISOString()}>{hqFormatter.format(time)} CDT</time>
 }
 
 function Brand({ language, onClick }: { language: Language; onClick: () => void }) {
@@ -168,53 +136,35 @@ function PublicHero({ language }: { language: Language }) {
   const t = copy[language]
 
   return (
-    <>
-      <section className="app-hero shell" aria-labelledby="public-heading">
-        <div className="app-hero-grid">
-          <div className="app-hero-copy">
-            <h1 id="public-heading">
-              {t.heading[0]}<br /><span>{t.heading[1]}</span>
-            </h1>
-            <p>{t.introduction}</p>
-            <div className="app-hero-actions">
-              <a className="app-button app-button-solid" href="#heritage">
-                {t.discover}<ArrowUpRight size={17} aria-hidden="true" />
-              </a>
-              <a className="app-text-link" href="#newsroom">
-                {t.releases}<ArrowDownRight size={16} aria-hidden="true" />
-              </a>
-            </div>
+    <section className="app-hero shell" aria-labelledby="public-heading">
+      <div className="app-hero-grid">
+        <div className="app-hero-copy">
+          <h1 id="public-heading">
+            {t.heading[0]}<br /><span>{t.heading[1]}</span>
+          </h1>
+          <p>{t.introduction}</p>
+          <div className="app-hero-actions">
+            <a className="app-button app-button-solid" href="#about">
+              {t.discover}<ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <a className="app-text-link" href="#heritage">
+              {t.archive}<ArrowDownRight size={16} aria-hidden="true" />
+            </a>
           </div>
-          <figure className="app-campus">
-            <div className="app-campus-art">
-              <HeroGraphic language={language} />
-              <span className="app-campus-corner first" aria-hidden="true" />
-              <span className="app-campus-corner last" aria-hidden="true" />
-            </div>
-            <figcaption className="app-campus-caption">
-              <span><span className="app-campus-dot" aria-hidden="true" />{t.imageLabel}</span>
-              <span>{t.photoRecord}</span>
-            </figcaption>
-          </figure>
         </div>
-      </section>
-      <div className="app-bulletins">
-        <div className="shell app-bulletin-grid">
-          <div className="app-bulletin app-market">
-            <span className="app-bulletin-label"><span className="app-live-dot" />{t.market}</span>
-            <span className="app-bulletin-value">UMB <span>+2.4% <ArrowUpRight size={14} aria-hidden="true" /></span></span>
+        <figure className="app-campus">
+          <div className="app-campus-art">
+            <HeroGraphic language={language} />
+            <span className="app-campus-corner first" aria-hidden="true" />
+            <span className="app-campus-corner last" aria-hidden="true" />
           </div>
-          <div className="app-bulletin">
-            <span className="app-bulletin-label"><Clock3 size={13} aria-hidden="true" />{t.clock}</span>
-            <span className="app-bulletin-value"><span>{t.date}</span><HeadquartersClock /></span>
-          </div>
-          <a className="app-bulletin app-bulletin-link" href="#newsroom">
-            <span className="app-bulletin-label">{t.published}</span>
-            <span className="app-bulletin-value">{t.releases}<ArrowRight size={18} aria-hidden="true" /></span>
-          </a>
-        </div>
+          <figcaption className="app-campus-caption">
+            <span><span className="app-campus-dot" aria-hidden="true" />{t.imageLabel}</span>
+            <span>{t.photoRecord}<time dateTime="1998-09-24">{t.date}</time></span>
+          </figcaption>
+        </figure>
       </div>
-    </>
+    </section>
   )
 }
 
@@ -317,13 +267,15 @@ export function App() {
   const reduceMotion = useReducedMotion()
   const t = copy[language]
   const navigation = classified ? classifiedNav : publicNav
+  const audioLabel = audioEnabled ? t.mute : t.unmute
+  const audioIcon = audioEnabled ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />
 
   useEffect(() => {
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en'
     document.title = classified
       ? `U.M.F.-013 — ${t.terminal.replace('U.M.F.-013 ', '')}`
       : `Umbrella Corporation — ${t.masthead}`
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', classified ? '#07090c' : '#f4f6f8')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', classified ? '#07090c' : '#ffffff')
   }, [classified, language, t.masthead, t.terminal])
 
   useEffect(() => {
@@ -421,12 +373,14 @@ export function App() {
       <LazyMotion features={domAnimation}>
         <div className="app min-h-dvh" data-mode={classified ? 'classified' : 'public'} lang={language === 'zh' ? 'zh-CN' : 'en'}>
           <a className="app-skip-link" href="#main-content">{t.skip}</a>
-          <div className="app-network">
-            <div className="shell app-network-inner">
-              <span><span className="app-live-dot" />{classified ? t.terminal : t.network}</span>
-              <span>{classified ? t.breach : t.region}<span className="app-network-divider" />{t.date}</span>
+          {classified ? (
+            <div className="app-network">
+              <div className="shell app-network-inner">
+                <span><span className="app-live-dot" />{t.terminal}</span>
+                <span>{t.breach}<span className="app-network-divider" />{t.date}</span>
+              </div>
             </div>
-          </div>
+          ) : null}
           <header className="app-header">
             <div className="shell app-header-row">
               <Brand language={language} onClick={activateBrand} />
@@ -434,6 +388,7 @@ export function App() {
                 {navigation.map(([id, en, zh]) => (
                   <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{language === 'zh' ? zh : en}</a>
                 ))}
+                <button className="app-nav-audio" type="button" onClick={toggleAudio}>{audioIcon}{audioLabel}</button>
               </nav>
               <div className="app-header-actions">
                 <div className="app-language" role="group" aria-label={t.language}>
@@ -444,11 +399,11 @@ export function App() {
                 <button
                   className="app-icon-button app-audio"
                   type="button"
-                  aria-label={audioEnabled ? t.mute : t.unmute}
-                  title={audioEnabled ? t.mute : t.unmute}
+                  aria-label={audioLabel}
+                  title={audioLabel}
                   onClick={toggleAudio}
                 >
-                  {audioEnabled ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+                  {audioIcon}
                 </button>
                 <button type="button" className="app-staff" onClick={classified ? () => switchMode(false) : openPortal} aria-haspopup={classified ? undefined : 'dialog'}>
                   {classified ? <ShieldAlert size={16} aria-hidden="true" /> : <LockKeyhole size={15} aria-hidden="true" />}
@@ -456,6 +411,7 @@ export function App() {
                 </button>
                 <button type="button" className="app-icon-button app-menu" aria-label={t.menu} aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
                   {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+                  <span>{t.menu}</span>
                 </button>
               </div>
             </div>
@@ -475,6 +431,7 @@ export function App() {
               ) : (
                 <>
                   <PublicHero language={language} />
+                  <AboutCompany language={language} />
                   <PublicSections language={language} />
                 </>
               )}
@@ -493,8 +450,8 @@ export function App() {
                 </button>
               </div>
               <div className="app-footer-bottom">
-                <div><p>{t.rights}</p><p>{t.notice}</p></div>
-                <code>SYS-ID: UMF-013 // RED QUEEN KERNEL</code>
+                <div><p>{t.rights(classified ? 1998 : new Date().getFullYear())}</p><p>{t.notice}</p></div>
+                {classified ? <code>SYS-ID: UMF-013 // RED QUEEN KERNEL</code> : null}
               </div>
             </div>
           </footer>
