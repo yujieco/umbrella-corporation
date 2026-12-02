@@ -5,7 +5,6 @@ import {
 import { LazyMotion, MotionConfig, domAnimation, m, useReducedMotion } from 'motion/react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { HeroGraphic } from './HeroGraphic'
 import { AboutCompany } from './AboutCompany'
 import { PublicSections } from './PublicSections'
 
@@ -47,6 +46,7 @@ const copy = {
     discover: 'About Umbrella',
     archive: 'Explore the archive',
     imageLabel: 'Raccoon City · Research Lab 04',
+    imageAlt: 'A researcher in a protective suit working at a sealed laboratory glovebox.',
     photoRecord: 'Facilities archive',
     date: 'SEP 24, 1998',
     footerLine: 'Preserving the health of the people.',
@@ -82,6 +82,7 @@ const copy = {
     discover: '了解保护伞公司',
     archive: '查看历史档案',
     imageLabel: '浣熊市 · 04 号研发实验室',
+    imageAlt: '一名身穿防护服的研究人员在密闭手套箱前工作。',
     photoRecord: '设施档案',
     date: '1998 年 9 月 24 日',
     footerLine: '守护公众健康。',
@@ -154,7 +155,7 @@ function PublicHero({ language }: { language: Language }) {
         </div>
         <figure className="app-campus">
           <div className="app-campus-art">
-            <HeroGraphic language={language} />
+            <img src="/media/research-lab.avif" alt={t.imageAlt} width={1024} height={1024} fetchPriority="high" />
             <span className="app-campus-corner first" aria-hidden="true" />
             <span className="app-campus-corner last" aria-hidden="true" />
           </div>

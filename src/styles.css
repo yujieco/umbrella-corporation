@@ -279,7 +279,7 @@ main:focus { outline: none; }
   background: #24313a;
 }
 
-.app-campus-art > svg { width: 100%; height: 100%; display: block; }
+.app-campus-art > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
 .app-campus-corner {
   width: 18px;
@@ -322,9 +322,9 @@ main:focus { outline: none; }
 .app-about-copy .app-text-link { margin-top: 3px; }
 .app-about-film { min-width: 0; margin: 0; }
 .app-about-film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #111820; object-fit: contain; }
-.app-about-film figcaption { min-height: 43px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 2px; font-size: .78rem; font-weight: 700; }
-.app-about-film figcaption a, .app-film-message a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.app-about-film figcaption a:hover, .app-film-message a:hover { color: var(--accent); }
+.app-about-film figcaption { min-height: 43px; display: flex; align-items: center; margin-top: 2px; font-size: .78rem; font-weight: 700; }
+.app-film-message a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.app-film-message a:hover { color: var(--accent); }
 .app-film-message { margin: 8px 0; color: var(--muted); font-size: .83rem; }
 
 .app-footer { background: var(--surface); border-top: 1px solid var(--line); }

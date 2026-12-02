@@ -1,6 +1,6 @@
 # Umbrella Corporation Archive
 
-An unofficial React fan site imagining Umbrella Corporation as a present-day pharmaceutical company with an archive of Raccoon City in September 1998. The public portal and fictional personnel archive share an English and Simplified Chinese interface. The About film and its poster are sourced from [umbrella.sc](https://umbrella.sc/about).
+An unofficial React fan site imagining Umbrella Corporation as a present-day pharmaceutical company with an archive of Raccoon City in September 1998. The public portal and fictional personnel archive share an English and Simplified Chinese interface.
 
 ## Run locally
 
