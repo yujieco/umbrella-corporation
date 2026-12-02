@@ -325,9 +325,6 @@ main:focus { outline: none; }
 .app-about-film figcaption { min-height: 43px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 2px; font-size: .78rem; font-weight: 700; }
 .app-about-film figcaption a, .app-film-message a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .app-about-film figcaption a:hover, .app-film-message a:hover { color: var(--accent); }
-.app-film-transcript { border-block: 1px solid var(--line); color: var(--muted); font-size: .81rem; line-height: 1.5; }
-.app-film-transcript summary { min-height: 40px; padding-block: 10px; cursor: pointer; font-weight: 700; color: var(--ink); }
-.app-film-transcript p { margin: 0 0 10px; padding-inline: .75rem; }
 .app-film-message { margin: 8px 0; color: var(--muted); font-size: .83rem; }
 
 .app-footer { background: var(--surface); border-top: 1px solid var(--line); }
